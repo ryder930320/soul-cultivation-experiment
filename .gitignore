@@ -1,0 +1,9 @@
+.hermes/
+*.pyc
+__pycache__/
+.venv/
+.env
+*.egg-info/
+dist/
+results/
+.DS_Store
