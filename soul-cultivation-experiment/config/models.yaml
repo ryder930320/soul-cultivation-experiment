@@ -1,0 +1,38 @@
+# NVIDIA NIM 模型與率控設定
+# 兩個模型共用同一組 NVIDIA_API_KEY、同一個 base_url
+
+models:
+  codegen:
+    model_id: "deepseek-ai/deepseek-v4-flash"
+    role: "code_generation"
+    temperature: 0.7
+    max_tokens: 16384
+    rpm_limit: 120          # NIM free endpoint 實測 RPM 上限約 120~150，留 20% 緩衝
+    rpm_buffer: 0.8         # 實際送出上限 = rpm_limit * rpm_buffer
+    timeout_sec: 120
+    extra_body:
+      chat_template_kwargs:
+        thinking: true
+        reasoning_effort: "high"
+
+  agentic:
+    model_id: "nvidia/nemotron-3-ultra-550b-a55b"
+    role: "reviewer_and_editor"
+    temperature: 0.3        # 評審/編輯需較確定性
+    max_tokens: 8192
+    rpm_limit: 60           # 較大模型 RPM 較低，保守設定
+    rpm_buffer: 0.8
+    timeout_sec: 180
+
+# 共用 NIM 端點設定
+nim:
+  base_url: "https://integrate.api.nvidia.com/v1"
+  api_key_env: "NVIDIA_API_KEY"   # 從環境變數讀取
+
+# 率控預設值（若模型未單獨指定）
+defaults:
+  rpm_limit: 60
+  rpm_buffer: 0.8
+  max_retries: 3
+  base_backoff_sec: 2
+  max_backoff_sec: 30
