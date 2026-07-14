@@ -1,0 +1,20 @@
+{
+  "round": 2,
+  "diff_path": "C:\\Users\\YuchiPan\\hermes-workspace\\soul-cultivation-experiment\\config\\diffs\\soul\\SOUL_diff_round02_20260714_115526.patch",
+  "backup_path": "C:\\Users\\YuchiPan\\hermes-workspace\\soul-cultivation-experiment\\config\\backups\\soul\\SOUL_round02_20260714_115526.md",
+  "changes": [
+    {
+      "block": "Decision Heuristics",
+      "content": "Manual approval test",
+      "source_reviewers": [
+        "reviewer_c"
+      ],
+      "round_added": 2,
+      "rationale": "Test manual approval flow"
+    }
+  ],
+  "status": "approved",
+  "created_at": "2026-07-14T11:55:26.123871",
+  "approved_at": "2026-07-14T11:55:26.129164",
+  "applied": true
+}

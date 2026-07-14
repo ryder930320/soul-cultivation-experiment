@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Optional, Dict, Any, List
 
 import requests
-from openai import OpenAI
+from openai import OpenAI, RateLimitError as OpenAIRateLimitError, APITimeoutError, APIConnectionError, InternalServerError
 from tenacity import retry, stop_after_attempt, wait_exponential_jitter, retry_if_exception_type
 
 logger = logging.getLogger(__name__)
@@ -116,7 +116,7 @@ class NIMClient:
     @retry(
         wait=wait_exponential_jitter(initial=1, max=30),
         stop=stop_after_attempt(3),
-        retry=retry_if_exception_type((RateLimitError, requests.RequestException)),
+        retry=retry_if_exception_type((RateLimitError, requests.RequestException, OpenAIRateLimitError, APITimeoutError, APIConnectionError, InternalServerError)),
         reraise=True,
     )
     def _call_with_retry(self, messages: List[Dict[str, str]], **kwargs) -> Any:

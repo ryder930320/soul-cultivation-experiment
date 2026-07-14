@@ -364,34 +364,48 @@ def parse_bandit_output(output: str) -> Dict[str, Any]:
 
 def aggregate_results(all_results: List[List[Dict]]) -> EvalScores:
     """
-    Aggregate per-task, per-sample results into overall EvalScores.
-    """
-    scores = EvalScores()
+    def aggregate_results(all_results: List[List[Dict]]) -> EvalScores:
+        """Aggregate per-task, per-sample results into overall EvalScores."""
+        scores = EvalScores()
 
-    # Flatten
-    all_samples = [s for task_results in all_results for s in task_results]
-    if not all_samples:
-        return scores
+        # Flatten
+        all_samples = [s for task_results in all_results for s in task_results]
+        if not all_samples:
+            return scores
 
-    n_tasks = len(all_results)
-    n_samples = len(all_results[0]) if all_results else 0
-    scores.n_tasks = n_tasks
-    scores.n_samples_per_task = n_samples
+        n_tasks = len(all_results)
+        n_samples = len(all_results[0]) if all_results else 0
+        scores.n_tasks = n_tasks
+        scores.n_samples_per_task = n_samples
 
-    # pass@1 and pass@5
-    tasks_passed = {task_results[0]["task_id"]: [] for task_results in all_results}
-    for task_results in all_results:
-        task_id = task_results[0]["task_id"]
-        for s in task_results:
-            passed = s["test_result"]["passed"]
-            tasks_passed[task_id].append(passed)
+        # pass@1 and pass@5 - use per-task values
+        tasks_passed = {task_results[0]["task_id"]: [] for task_results in all_results}
+        for task_results in all_results:
+            task_id = task_results[0]["task_id"]
+            for s in task_results:
+                passed = s["test_result"]["passed"]
+                tasks_passed[task_id].append(passed)
 
-    # pass@1: first sample passes
-    pass1 = sum(1 for v in tasks_passed.values() if v[0]) / len(tasks_passed)
-    # pass@5: any of 5 passes
-    pass5 = sum(1 for v in tasks_passed.values() if any(v)) / len(tasks_passed)
-    scores.pass_at_1 = pass1
-    scores.pass_at_5 = pass5
+        # pass@1 = mean of per-task c/n (unbiased estimator)
+        # pass@5 = mean of per-task (1 - C(n-c,5)/C(n,5))
+        pass1_values = []
+        pass5_values = []
+        for task_id, passes in tasks_passed.items():
+            c = sum(passes)
+            n = len(passes)
+            pass1 = c / n if n > 0 else 0.0
+            if c == 0:
+                pass5 = 0.0
+            else:
+                from math import comb
+                if n >= 5:
+                    pass5 = 1.0 - comb(n - c, 5) / comb(n, 5)
+                else:
+                    pass5 = 1.0
+            pass1_values.append(pass1)
+            pass5_values.append(pass5)
+        scores.pass_at_1 = float(np.mean(pass1_values)) if pass1_values else 0.0
+        scores.pass_at_5 = float(np.mean(pass5_values)) if pass5_values else 0.0
 
     # Readability: average across all samples
     pylint_scores = []

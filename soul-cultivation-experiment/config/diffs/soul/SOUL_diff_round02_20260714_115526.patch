@@ -1,0 +1,7 @@
+--- SOUL.md (round 1)+++ SOUL.md (round 2)@@ -11,6 +11,7 @@ （初始為空，由後續輪次依「採納規則」逐步新增）
+ 
+ - Test heuristic from reviewer_a  <!-- source: reviewer_a | round: 1 | rationale: Test rationale for heuristic | id: 62d5585d -->
++- Manual approval test  <!-- source: reviewer_c | round: 2 | rationale: Test manual approval flow | id: 2c40db81 -->
+ ## Red Lines(絕不妥協的底線)
+ （初始為空，由後續輪次依「採納規則」逐步新增）
+ 
